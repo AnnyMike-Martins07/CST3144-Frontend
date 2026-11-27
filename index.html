@@ -70,16 +70,21 @@
     <button v-on:click="removeFromCart(index)">Remove</button>
 
 </div>
-   </div>
-   
-    <label>Name:</label>
+<label>Name:</label>
     <input type="text" v-model="customerName" placeholder="Enter your name">
 
     <label>Phone Number:</label>
     <input type="text" v-model="customerPhone" placeholder="Enter your phone number">
 
     <h3>Total Price: {{totalPrice}}</h3>
-</div>
+
+    <button v-on:click="checkout" :disabled="!isCheckoutValid">
+        Checkout
+    </button>
+
+    <p v-if="confirmationMessage">{{confirmationMessage}}</p>
+   </div>
+   
 
    <script>
     const { createApp } = Vue;  
@@ -93,6 +98,7 @@
             showCart:false,
             customerName: "",
             customerPhone: "",
+            confirmationMessage: "",
                    lessons :[
      {id: 1, subject: "Mathematics" , location:"Hendon, London" , price: 1500, spaces: 5, image: "Images For Annie's Frontend/mathematics_image.jpg"},
     {id: 2, subject: "English" , location:"Tennessee, America" , price: 2500, spaces: 5, image: "Images For Annie's Frontend/english lesson image.jpg"},
@@ -119,33 +125,7 @@
                 } else {return b.subject.localeCompare(a.subject); 
 
                 }
-                return sorted;
-            });
-               }else if (this.sortBy === "location") {
-                sorted.sort((a,b) => {
-                    if (this.sortOrder === "ascending") {
-                    return a.location.localeCompare(b.location);
-                } else {return b.location.localeCompare(a.location);
-
-                    }
-                });
-            
-                } else if (this.sortBy === "price") {
-                sorted.sort((a,b) => {
-                    if (this.sortOrder === "ascending") {
-                    return a.price.localeCompare(b.price);
-                } else {return b.price.localeCompare(a.price);
-
-                }
-            });
-
-            } else if (this.sortBy === "spaces") {
-                sorted.sort((a,b) => {
-                    if (this.spaces === "ascending") {
-                    return a.spaces.localeCompare(b.spaces);
-                } else {return b.spaces.localeCompare(a.spaces);
-
-                }
+                
             });
 
     
@@ -187,6 +167,13 @@
             totalPrice() {
             return this.cart.reduce ((total, lesson) => total + lesson.price, 0);
         },
+
+        isCheckoutValid(){
+            const validName = /^[A-Za-z ]+$/.test(this.customerName.trim());
+            const validPhone = /^[0-9]+$/.test(this.customerPhone);
+
+            return validName && validPhone && this.cart.length > 0;
+        }
         },
 
         
@@ -203,6 +190,10 @@
                 const lesson = this.cart[index];
                 lesson.spaces++;
                 this.cart.splice(index, 1);
+            },
+
+            checkout() {
+                this.confirmationMessage = "Thank you, " + this.customerName + ". Order placed!"
             }
         }
     
