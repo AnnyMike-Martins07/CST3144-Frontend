@@ -23,6 +23,19 @@
         <h2>Explore our Lessons</h2>
     </div>
 
+    <div v-if="!showCart">
+        <input
+        type="text"
+        v-model="searchTerm"
+        placeholder="Search by subject, location, price or spaces"
+        @keyup.enter="searchLessons">
+
+        <button @click="searchLessons">Search</button>
+        <button @click="clearSearch">Clear Search</button>
+
+        <p v-if="searchMessage">{{searchMessage}}</p>
+    </div>
+
     <select v-model="selectedTeacher" @change="getTeacherLessons">
         <option value="">Choose a Teacher</option>
 
@@ -119,6 +132,8 @@
             teachers: [],
             teacherLessons: [],
             selectedTeacher: "",
+            searchTerm: "",
+            searchMessage: "",
                    lessons :[
      {id: 1, subject: "Mathematics" , location:"Hendon, London" , price: 1500, spaces: 5, image: "Images For Annie's Frontend/mathematics_image.jpg"},
     {id: 2, subject: "English" , location:"Tennessee, America" , price: 2500, spaces: 5, image: "Images For Annie's Frontend/english lesson image.jpg"},
@@ -209,6 +224,47 @@
         
 
         methods:{
+
+            searchLessons() {
+                if (this.searchTerm.trim() === "") {
+                    this.searchMessage = "Please enter a search term";
+                    return;
+                }
+                fetch("http://localhost:3002/search?search=" + encodeURIComponent(this.searchTerm))
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Search request failed");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    this.lessons = data;
+
+                    if (data.length === 0) {
+                        this.searchMessage = " No lessons found.";
+
+                    } else{
+                        this.searchMessage = data.length + " lesson(s) found.";
+                    }
+                })
+                .catch(error => {
+                    console.log("Error searching lessons: ", error);
+                    this.searchMessage = "Unable to search lessons. Please try again.";
+                });
+            },
+            clearSearch() {
+                this.searchTerm = "";
+                this.searchMessage = "";
+
+                fetch("http://localhost:3002/lessons")
+                .then(response => response.json())
+                .then(data => {
+                    this.lessons = data;
+                })
+                .catch(error => {
+                    console.log("Error retrieving lessons: ", error);
+                });
+            },
 
             getTeacherLessons() {
                 fetch("http://localhost:3002/teachers/" + this.selectedTeacher + "/lessons")
