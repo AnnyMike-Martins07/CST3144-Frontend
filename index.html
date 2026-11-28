@@ -23,6 +23,23 @@
         <h2>Explore our Lessons</h2>
     </div>
 
+    <select v-model="selectedTeacher" @change="getTeacherLessons">
+        <option value="">Choose a Teacher</option>
+
+        <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
+            {{teacher.firstName}} {{teacher.lastName}}
+        </option>
+    </select>
+
+    <div v-if="teacherLessons.length > 0">
+        <h3>Lessons taught by this Teacher</h3>
+
+        <div v-for="lesson in teacherLessons" :key="lesson.id">
+            <p>{{lesson.subject}} - {{lesson.location}}</p>
+        </div>
+    </div>
+
+    <p v-else-if="selectedTeacher !== ''">No lessons found for this Teacher.</p>
     <div>
     <select v-model="sortOrder">
         <option value="ascending">Ascending</option>
@@ -99,6 +116,9 @@
             customerName: "",
             customerPhone: "",
             confirmationMessage: "",
+            teachers: [],
+            teacherLessons: [],
+            selectedTeacher: "",
                    lessons :[
      {id: 1, subject: "Mathematics" , location:"Hendon, London" , price: 1500, spaces: 5, image: "Images For Annie's Frontend/mathematics_image.jpg"},
     {id: 2, subject: "English" , location:"Tennessee, America" , price: 2500, spaces: 5, image: "Images For Annie's Frontend/english lesson image.jpg"},
@@ -114,6 +134,16 @@
         };
     },
 
+    mounted() {
+        fetch("http://localhost:3002/teachers")
+        .then(response => response.json())
+        .then(data => {
+            this.teachers = data;
+        })
+        .catch(error => {
+            console.log("Error retrieving teachers", error);
+        });
+    },
         computed:{ 
 
             Sortedlessons() {
@@ -179,6 +209,17 @@
         
 
         methods:{
+
+            getTeacherLessons() {
+                fetch("http://localhost:3002/teachers/" + this.selectedTeacher + "/lessons")
+                .then(response => response.json())
+                .then(data => {
+                    this.teacherLessons = data;
+                })
+                .catch(error => {
+                    console.log("Error retrieving teacher lessons: ", error);
+                });
+            },
             addToCart(lesson) {
                 if(lesson.spaces > 0){
                     this.cart.push(lesson);
