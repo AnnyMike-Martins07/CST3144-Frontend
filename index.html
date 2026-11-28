@@ -150,11 +150,21 @@
     },
 
     mounted() {
+        fetch("http://localhost:3002/lessons")
+        .then(response => response.json())
+        .then(data => {
+            this.lessons = data;
+        })
+        .catch(error => {
+            console.log("Error retrieving lessons", error);
+        });
+
         fetch("http://localhost:3002/teachers")
         .then(response => response.json())
         .then(data => {
             this.teachers = data;
         })
+
         .catch(error => {
             console.log("Error retrieving teachers", error);
         });
@@ -290,11 +300,64 @@
             },
 
             checkout() {
-                this.confirmationMessage = "Thank you, " + this.customerName + ". Order placed!"
+    const order = {
+        name: this.customerName,
+        phone: this.customerPhone,
+        lessonIds: this.cart.map(lesson => lesson.id),
+        spaces: this.cart.length
+};
+fetch("http://localhost:3002/orders", {
+    method:"POST",
+    headers:{
+        "Content-Type":"application/json"
+    },
+    body: JSON.stringify(order)
+})
+.then(response =>{
+    if (!response.ok){
+        throw new Error("Order could not be saved");
+    }
+    return response.text();
+})
+.then(() => {
+    const updatedLessons = this.cart.filter((lesson, index, self)=>
+self.findIndex(item=> item.id === lesson.id) === index);
+
+const updateRequests = updatedLessons.map(lesson =>
+    {
+        return fetch("http://localhost:3002/lessons/" +lesson.id, {
+            method: "PUT",
+            headers: {
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                spaces: lesson.spaces
+            })
+        }).then(response => {
+            if (!response.ok) {
+                throw new Error("Lesson spaces could not be updated");
             }
-        }
+            return response.text();
+        });
+
+    });
+    return Promise.all(updateRequests);
+})
     
-    }).mount("#mydiv"); 
+    .then(() => {
+        this.confirmationMessage = "Thank you, "+ this.customerName + ". Order placed!";
+        this.cart = [];
+    })
+    
+    .catch(error => {
+        console.log("Error during checkout: ", error);
+        this.confirmationMessage = "There was a problem completing your order. Please check the server before trying again."
+    });
+
+        }
+    }   
+
+}).mount("#mydiv"); 
 </script> 
 
 </body>
