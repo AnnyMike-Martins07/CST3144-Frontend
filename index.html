@@ -150,7 +150,7 @@
     },
 
     mounted() {
-        fetch("http://localhost:3002/lessons")
+        fetch("https://m01105261-after-school.onrender.com/lessons")
         .then(response => response.json())
         .then(data => {
             this.lessons = data;
@@ -159,7 +159,7 @@
             console.log("Error retrieving lessons", error);
         });
 
-        fetch("http://localhost:3002/teachers")
+        fetch("https://m01105261-after-school.onrender.com/teachers")
         .then(response => response.json())
         .then(data => {
             this.teachers = data;
@@ -240,7 +240,7 @@
                     this.searchMessage = "Please enter a search term";
                     return;
                 }
-                fetch("http://localhost:3002/search?search=" + encodeURIComponent(this.searchTerm))
+                fetch("https://m01105261-after-school.onrender.com/search?search=" + encodeURIComponent(this.searchTerm))
                 .then(response => {
                     if (!response.ok) {
                         throw new Error("Search request failed");
@@ -266,7 +266,7 @@
                 this.searchTerm = "";
                 this.searchMessage = "";
 
-                fetch("http://localhost:3002/lessons")
+                fetch("https://m01105261-after-school.onrender.com/lessons")
                 .then(response => response.json())
                 .then(data => {
                     this.lessons = data;
@@ -277,7 +277,7 @@
             },
 
             getTeacherLessons() {
-                fetch("http://localhost:3002/teachers/" + this.selectedTeacher + "/lessons")
+                fetch("https://m01105261-after-school.onrender.com/teachers/" + this.selectedTeacher + "/lessons")
                 .then(response => response.json())
                 .then(data => {
                     this.teacherLessons = data;
@@ -306,7 +306,7 @@
         lessonIds: this.cart.map(lesson => lesson.id),
         spaces: this.cart.length
 };
-fetch("http://localhost:3002/orders", {
+fetch("https://m01105261-after-school.onrender.com/orders", {
     method:"POST",
     headers:{
         "Content-Type":"application/json"
@@ -325,7 +325,7 @@ self.findIndex(item=> item.id === lesson.id) === index);
 
 const updateRequests = updatedLessons.map(lesson =>
     {
-        return fetch("http://localhost:3002/lessons/" +lesson.id, {
+        return fetch("https://m01105261-after-school.onrender.com/lessons/" +lesson.id, {
             method: "PUT",
             headers: {
                 "Content-Type":"application/json"
