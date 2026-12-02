@@ -113,6 +113,8 @@
     </button>
 
     <p v-if="confirmationMessage">{{confirmationMessage}}</p>
+    </div>
+
    </div>
    
 
@@ -153,7 +155,11 @@
         fetch("https://m01105261-after-school.onrender.com/lessons")
         .then(response => response.json())
         .then(data => {
-            this.lessons = data;
+            this.lessons = data.map(lesson =>{
+                lesson.image = "https://m01105261-after-school.onrender.com/images/Images%20for%20Annie_s%20Frontend/" + lesson.image.split("/").pop();
+                return lesson;
+            });
+        
         })
         .catch(error => {
             console.log("Error retrieving lessons", error);
